@@ -48,19 +48,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/erp-for-plastic-injection-molding`,
+      url: `${baseUrl}/erp-for-plastic-industry`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/custom-software-development-company`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/custom-erp-software-for-manufacturing`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
@@ -99,23 +93,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: ['custom-erp', 'web-development', 'manufacturing', 'small-business'].includes(slug) ? 0.9 : 0.8,
   }));
 
+  const storedSlugs = new Set<string>();
   let storedServiceRoutes: MetadataRoute.Sitemap = [];
   try {
     await dbConnect();
     const storedServices = await ServiceModel.find({ active: true }).select('slug updatedAt').lean();
-    storedServiceRoutes = storedServices.map((service) => ({
-      url: `${baseUrl}/services/${service.slug}`,
-      lastModified: service.updatedAt || new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.9,
-    }));
+    storedServiceRoutes = storedServices
+      .filter((service) => !servicePages.includes(service.slug))
+      .map((service) => {
+        storedSlugs.add(service.slug);
+        return {
+          url: `${baseUrl}/services/${service.slug}`,
+          lastModified: service.updatedAt || new Date(),
+          changeFrequency: 'monthly' as const,
+          priority: 0.9,
+        };
+      });
   } catch {
     // DB unavailable during build - static service routes remain available
   }
 
   // Dynamic service sub-pages from servicesData (for [slug] routes)
   const dynamicServiceRoutes: MetadataRoute.Sitemap = servicesData
-    .filter((s) => !servicePages.includes(s.slug))
+    .filter((s) => !servicePages.includes(s.slug) && !storedSlugs.has(s.slug))
     .map((s) => ({
       url: `${baseUrl}/services/${s.slug}`,
       lastModified: new Date(),

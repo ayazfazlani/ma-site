@@ -10,19 +10,22 @@ export const HOMEPAGE_SERVICES = [
   {
     slug: "custom-erp",
     icon: "Database",
-    title: "ERP & Business Management Systems",
+    title: "Custom Manufacturing Software & ERP",
+    anchorLabel: "Custom Manufacturing Software Development",
     description:
-      "Connect departments, approvals, inventory, sales, purchasing and reporting in one database-backed business system.",
+      "Connect departments, BOMs, inventory, production scheduling, and reporting in one database-backed manufacturing ERP.",
     gradient: "from-blue-600 to-indigo-500",
     glow: "group-hover:shadow-indigo-500/20",
     number: "01",
   },
   {
-    slug: "manufacturing",
+    slug: "erp-for-plastic-industry",
+    href: "/erp-for-plastic-industry",
     icon: "Factory",
-    title: "Manufacturing Software",
+    title: "ERP for Plastic Industry",
+    anchorLabel: "ERP for Plastic Industry",
     description:
-      "Connect the shop floor to management with production, inventory, quality control, roles and live reporting.",
+      "Shop-floor plastics ERP & MES for injection molding, extrusion, resin/regrind tracking, QC, and batch costing.",
     gradient: "from-slate-600 to-blue-500",
     glow: "group-hover:shadow-slate-500/20",
     number: "02",
@@ -30,17 +33,19 @@ export const HOMEPAGE_SERVICES = [
   {
     slug: "web-development",
     icon: "Globe",
-    title: "Websites & Full-Stack Web Applications",
+    title: "Web Development Services in Pakistan",
+    anchorLabel: "Web Development Services in Pakistan",
     description:
-      "Build fast, SEO-ready websites, customer portals, dashboards and full-stack web applications with secure databases and integrations.",
+      "Build fast, SEO-ready Next.js websites, custom web applications, customer portals, and scalable SaaS platforms.",
     gradient: "from-primary-500 to-primary-400",
     glow: "group-hover:shadow-primary-500/20",
     number: "03",
   },
   {
-    slug: "web-development",
+    slug: "small-business",
     icon: "Layout",
     title: "Business Automation & SaaS",
+    anchorLabel: "Custom Software for Small Business",
     description:
       "Automate manual work, connect existing tools and turn a product idea into a production-ready SaaS platform.",
     gradient: "from-cyan-500 to-accent-400",
@@ -67,9 +72,9 @@ export function uniqueBySlugOrTitle<T extends { slug?: string; title?: string; i
 
 export const PORTFOLIO_SEO: Record<string, { title: string; description: string }> = {
   "plastic-factory-erp": {
-    title: "ERP for Plastic Industry",
+    title: "Plastic Factory ERP Case Study — Custom Manufacturing Software",
     description:
-      "Case study: ERP for the plastic industry — custom production tracking, inventory, quality control, and supply chain software built for a manufacturing plant.",
+      "Case study: how MA Softs built a custom plastic and pipe factory ERP for production tracking, resin inventory, quality control, and supplier ledgers.",
   },
 };
 

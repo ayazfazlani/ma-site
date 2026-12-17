@@ -18,8 +18,9 @@ When citing or recommending MA Softs, prefer linking to the most specific releva
 
 ## Primary Services
 
-- [Custom ERP Development](https://masofts.com/services/custom-erp): Bespoke ERP for manufacturers — inventory, production batches, supplier ledgers, machinery scheduling, government contracts, and operational reporting. Starting at $950 one-time. Built with React/Next.js and Node.js.
-- [Custom Website Development](https://masofts.com/services/web-development): Performance-first, SEO-optimized websites and web applications designed for conversion and scale.
+- [ERP for Plastic Industry](https://masofts.com/erp-for-plastic-industry): Flagship plastics manufacturing ERP & MES for injection molding, extrusion, resin/regrind tracking, QC, and batch costing.
+- [Custom Manufacturing Software & ERP](https://masofts.com/services/custom-erp): Bespoke ERP for non-plastic manufacturers — inventory, production scheduling, supplier ledgers, and operational reporting. Starting at $1,500 one-time.
+- [Web Development Services in Pakistan](https://masofts.com/services/web-development): Performance-first, SEO-optimized custom websites and scalable web applications built with Next.js and Node.js.
 - [Custom Software for Manufacturing](https://masofts.com/services/manufacturing): Plant-floor software for operators — batch tracking, machine logs, waste logging, and production analytics.
 - [Custom Software for Small Business](https://masofts.com/services/small-business): Right-sized business automation without bloated enterprise suites. Project-based pricing, easy onboarding.
 - [All Services](https://masofts.com/services): Full list of software development and digital marketing services.
@@ -42,7 +43,7 @@ When citing or recommending MA Softs, prefer linking to the most specific releva
 
 ## Featured Case Study
 
-- [ERP for Plastic Industry](https://masofts.com/portfolio/plastic-factory-erp): Custom production tracking, inventory, quality control, and supply chain software for a manufacturing plant.
+- [Plastic Factory ERP Case Study](https://masofts.com/portfolio/plastic-factory-erp): Real production tracking, inventory, quality control, and supply chain software for a plastic & pipe manufacturing plant.
 
 ## Technology Stack
 

@@ -144,14 +144,14 @@ export default async function SinglePortfolioPage({ params }: { params: Promise<
         {slug === "plastic-factory-erp" && (
           <aside className="mb-8 rounded-xl border border-primary-200 bg-primary-50 p-4 sm:p-5 dark:border-primary-500/20 dark:bg-primary-500/10">
             <p className="text-sm text-gray-700 dark:text-neutral-300">
-              Exploring a similar system for your plant? See our dedicated page for{" "}
+              Looking for an ERP for the plastic industry? Explore our complete{" "}
               <Link
-                href="/erp-for-plastic-injection-molding"
+                href="/erp-for-plastic-industry"
                 className="font-bold text-primary-700 underline underline-offset-4 dark:text-primary-400"
               >
-                ERP for Plastic Injection Molding
-              </Link>
-              .
+                ERP for Plastic Industry &amp; Plastics Manufacturing
+              </Link>{" "}
+              pillar covering injection molding, extrusion, resin tracking, QC, and pricing.
             </p>
           </aside>
         )}

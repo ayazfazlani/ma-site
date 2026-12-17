@@ -12,6 +12,10 @@ import CommentSection from "../_components/CommentSection";
 import RelatedPostSidebar from "../_components/RelatedPostSidebar";
 import InContentRelated from "../_components/InContentRelated";
 import ShareButtons from "../_components/ShareButtons";
+import JsonLd from "@/components/JsonLd";
+import FaqSection from "@/components/FaqSection";
+import { getBreadcrumbSchema } from "@/lib/schemas";
+import { toFaqPageSchema, type FaqItem } from "@/lib/faq-data";
 
 export const revalidate = 3600;
 
@@ -78,6 +82,46 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   const series = seriesInfo?.series || null;
   const seriesPosts = seriesInfo?.seriesPosts || [];
+  const faqs: FaqItem[] = Array.isArray(post.faqs)
+    ? (post.faqs as Array<{ question?: string; answer?: string }>)
+        .filter((f): f is FaqItem => Boolean(f?.question && f?.answer))
+        .map((f) => ({ question: f.question, answer: f.answer }))
+    : [];
+
+  const postUrl = `https://masofts.com/blog/${post.slug}`;
+  const publishedDate = post.date || post.createdAt;
+  const modifiedDate = post.updatedAt || publishedDate;
+  const showUpdated =
+    modifiedDate &&
+    publishedDate &&
+    new Date(modifiedDate).getTime() - new Date(publishedDate).getTime() > 86_400_000;
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.metaTitle || post.title,
+    description: post.metaDesc || post.excerpt || "",
+    url: postUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+    datePublished: publishedDate ? new Date(publishedDate).toISOString() : undefined,
+    dateModified: modifiedDate ? new Date(modifiedDate).toISOString() : undefined,
+    image: post.image ? [post.image] : undefined,
+    author: {
+      "@type": "Person",
+      name: post.author || "Ayaz",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "MA Softs",
+      url: "https://masofts.com",
+    },
+  };
+
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Home", url: "https://masofts.com" },
+    { name: "Blog", url: "https://masofts.com/blog" },
+    { name: post.title, url: postUrl },
+  ]);
 
   // Content Splitting Logic for Inline Related Posts
   const paragraphs = post.content.split('</p>').filter((p: string) => p.trim().length > 0);
@@ -100,6 +144,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <article className="pt-20 sm:pt-28 pb-16 sm:pb-24 dark:bg-dark-950 min-h-screen">
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      {faqs.length > 0 && <JsonLd data={toFaqPageSchema(faqs)} />}
       <div className="mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <div className="max-w-4xl">
           <Link
@@ -117,8 +164,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 {post.category || "General"}
               </span>
               <div className="w-1.5 h-1.5 rounded-full bg-gray-200 dark:bg-white/10 hidden sm:block" />
-              <div className="flex items-center gap-4 sm:gap-6 text-[11px] sm:text-[12px] font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest leading-none">
-                <span className="flex items-center gap-1.5 sm:gap-2"><Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />{formatDate(post.createdAt)}</span>
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[11px] sm:text-[12px] font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest leading-none">
+                <span className="flex items-center gap-1.5 sm:gap-2"><Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />{formatDate(publishedDate)}</span>
+                {showUpdated && (
+                  <span className="text-primary-600 dark:text-primary-400">
+                    Updated {formatDate(modifiedDate)}
+                  </span>
+                )}
                 <span className="flex items-center gap-1.5 sm:gap-2"><Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />{post.readTime}</span>
               </div>
             </div>
@@ -234,6 +286,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   </div>
                 ))}
               </div>
+
+              {/* Post FAQs */}
+              {faqs.length > 0 && (
+                <div className="mt-14 rounded-3xl border border-gray-100 dark:border-white/[0.06] overflow-hidden">
+                  <FaqSection
+                    className="bg-gray-50 dark:bg-dark-900 !py-10"
+                    title="Frequently Asked Questions"
+                    subtitle="Quick answers based on our hands-on review and testing."
+                    items={faqs}
+                  />
+                </div>
+              )}
 
               {/* Footer tags */}
               <div className="mt-16 sm:mt-20 pt-8 sm:pt-10 border-t border-gray-100 dark:border-white/[0.05] flex flex-wrap gap-2 sm:gap-3 items-center">

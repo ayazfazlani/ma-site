@@ -53,9 +53,9 @@ const serviceMenuItems = [
     icon: serviceIconMap[service.icon || ""] || Layers3,
   })),
   {
-    href: "/erp-for-plastic-injection-molding",
-    label: "ERP for plastic injection molding",
-    description: "A focused system for plastic factory operations.",
+    href: "/erp-for-plastic-industry",
+    label: "ERP for plastic industry",
+    description: "Custom plastics ERP & MES for molding, extrusion, and resin control.",
     icon: Layers3,
   },
   ...additionalServices.map((service) => ({

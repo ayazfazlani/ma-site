@@ -123,8 +123,8 @@ export default async function PortfolioPage() {
               We only publish client work when it is appropriate to share. In the meantime, explore how a custom system can support plastic manufacturing, or tell us what your operation needs.
             </p>
             <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/erp-for-plastic-injection-molding" className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700">
-                Explore plastic manufacturing ERP
+              <Link href="/erp-for-plastic-industry" className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700">
+                Explore ERP for plastic industry
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link href="/contact" className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-white dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/[0.04]">

@@ -6,8 +6,8 @@ import {
   servicesItemListSchema,
   servicesFaqSchema,
   getBreadcrumbSchema,
-  serviceSchemas
 } from "@/lib/schemas";
+import { toFaqPageSchema } from "@/lib/faq-data";
 import ServiceDetailClient from "./ServiceDetailClient";
 import dbConnect from "@/lib/mongodb";
 import TestimonialModel from "@/models/Testimonial";
@@ -99,7 +99,25 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
     { name: service.title, url: `https://masofts.com/services/${service.slug}` },
   ]);
 
-  const serviceSchema = serviceSchemas.find((schema) => (schema as { name?: string }).name === service.title) || serviceSchemas[0];
+  const pageFaqSchema =
+    service.faqs && service.faqs.length > 0
+      ? toFaqPageSchema(service.faqs.map((item) => ({ question: item.q, answer: item.a })))
+      : servicesFaqSchema;
+
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.metaTitle || service.title,
+    serviceType: service.title,
+    description: service.metaDescription || service.description,
+    url: `https://masofts.com/services/${service.slug}`,
+    areaServed: "Worldwide",
+    provider: {
+      "@type": "Organization",
+      name: "MA Softs",
+      url: "https://masofts.com",
+    },
+  };
 
   // Strip the non-serializable icon component from the service object
   const serializableService = { ...service };
@@ -109,7 +127,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
       service={serializableService}
       breadcrumb={breadcrumb}
       serviceItemListSchema={servicesItemListSchema}
-      servicesFaqSchema={servicesFaqSchema}
+      servicesFaqSchema={pageFaqSchema}
       serviceSchema={serviceSchema}
       testimonials={testimonials}
     />

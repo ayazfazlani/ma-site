@@ -10,6 +10,13 @@ export interface PricingPlan {
   highlighted?: boolean;
 }
 
+export interface ServiceCaseStudy {
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+}
+
 export interface ServiceData {
   slug: string;
   icon?: string;
@@ -17,6 +24,7 @@ export interface ServiceData {
   description: string;
   metaTitle?: string;
   metaDescription?: string;
+  heroBadge?: string;
   features: string[];
   gradient?: string;
   glow?: string;
@@ -29,6 +37,25 @@ export interface ServiceData {
   process?: { title: string; description: string }[];
   faqs?: { q: string; a: string }[];
   techStack?: { name: string; icon: string; color?: string }[];
+  featuredProof?: {
+    badge: string;
+    title: string;
+    description: string;
+    links: { label: string; href: string }[];
+  };
+  regionalFocus?: {
+    title: string;
+    description: string;
+    items: string[];
+  };
+  caseStudies?: ServiceCaseStudy[];
+  troubleshooting?: {
+    title: string;
+    intro: string;
+    items: { title: string; fix: string }[];
+    linkHref?: string;
+    linkLabel?: string;
+  };
 }
 
 export function serviceFromStoredRecord(record: Record<string, unknown>): ServiceData {
@@ -43,18 +70,39 @@ export function serviceFromStoredRecord(record: Record<string, unknown>): Servic
     }
   };
 
+  const slug = String(record.slug || "");
+  const fallback = servicesData.find((item) => item.slug === slug);
+  const storedFeatures = parseArray<string>(record.features);
+  const storedPlans = parseArray<PricingPlan>(record.plans);
+
   return {
-    slug: String(record.slug || ""),
-    title: String(record.title || ""),
-    description: String(record.description || ""),
-    longDescription: typeof record.longDescription === "string" ? record.longDescription : undefined,
-    metaTitle: typeof record.metaTitle === "string" ? record.metaTitle : undefined,
-    metaDescription: typeof record.metaDescription === "string" ? record.metaDescription : undefined,
-    icon: typeof record.icon === "string" ? record.icon : "Layers",
-    price: typeof record.price === "string" ? record.price : "Contact for Quote",
-    features: parseArray<string>(record.features),
-    plans: parseArray<PricingPlan>(record.plans),
-    number: typeof record.order === "number" ? String(record.order).padStart(2, "0") : undefined,
+    ...fallback,
+    slug,
+    title: String(record.title || fallback?.title || ""),
+    description: String(record.description || fallback?.description || ""),
+    longDescription:
+      typeof record.longDescription === "string" && record.longDescription.trim()
+        ? record.longDescription
+        : fallback?.longDescription,
+    metaTitle:
+      typeof record.metaTitle === "string" && record.metaTitle.trim()
+        ? record.metaTitle
+        : fallback?.metaTitle,
+    metaDescription:
+      typeof record.metaDescription === "string" && record.metaDescription.trim()
+        ? record.metaDescription
+        : fallback?.metaDescription,
+    icon: typeof record.icon === "string" ? record.icon : fallback?.icon || "Layers",
+    price:
+      typeof record.price === "string" && record.price.trim()
+        ? record.price
+        : fallback?.price || "Contact for Quote",
+    features: storedFeatures.length > 0 ? storedFeatures : fallback?.features || [],
+    plans: storedPlans.length > 0 ? storedPlans : fallback?.plans || [],
+    number:
+      typeof record.order === "number"
+        ? String(record.order).padStart(2, "0")
+        : fallback?.number,
   };
 }
 
@@ -62,77 +110,115 @@ export const servicesData: ServiceData[] = [
   {
     slug: "custom-erp",
     icon: "Database",
-    title: "Custom ERP Development",
-    metaTitle: "Custom ERP Development",
+    title: "Custom Manufacturing Software & ERP Development",
+    metaTitle: "Custom Manufacturing Software Development & ERP | MA Softs",
     metaDescription:
-      "Custom ERP development for manufacturers and growing businesses. Own your workflows, inventory, production, and reporting — no generic off-the-shelf ERP.",
+      "Custom manufacturing software development and bespoke ERP systems for metal, textile, packaging, FMCG, and industrial plants. Own your workflows, BOMs, inventory, and shop-floor reporting.",
+    heroBadge: "Custom manufacturing ERP · Built for real factory floors",
     description:
-      "Custom ERP development built around how your business actually runs. Inventory, production, suppliers, and reporting in one system you own.",
+      "Custom manufacturing software and ERP built around your plant—production scheduling, raw material BOMs, supplier ledgers, QC, and reporting in one system you own.",
     features: [
-      "Plastics & Pipe Operations Tracking",
-      "Raw Materials Inventory & Waste Logging",
-      "Supplier Ledger & Accounting Integration",
-      "Detailed Production Machinery Scheduling",
-      "Government Contract & Invoice Management",
-      "Operational Reports & Performance Auditing",
+      "Bill of Materials (BOM) & Multi-Stage Routing",
+      "Raw Materials, WIP & Finished Goods Inventory",
+      "Production Line & Machinery Scheduling",
+      "Quality Control Checkpoints & Reject Tracking",
+      "Supplier Ledger, Purchasing & Invoicing",
+      "Live Margin, Yield & Plant Reporting",
     ],
     gradient: "from-blue-600 to-indigo-500",
     glow: "group-hover:shadow-indigo-500/20",
     number: "01",
     color: "from-indigo-500 to-purple-600",
-    price: "Starting at $950",
+    price: "Starting at $1,500",
     longDescription:
-      "Custom ERP development from MA Softs means software shaped to your operations — not a bloated suite you have to work around. I build ERP systems for manufacturers, distributors, and growing teams that need inventory, production, supplier ledgers, and reporting in one place. You own the codebase. No per-user licenses.",
+      "Custom manufacturing software development from MA Softs replaces fragile spreadsheets and rigid off-the-shelf ERPs with software shaped to your plant. Built for discrete, process, textile, metal fabrication, packaging, and assembly manufacturers—with zero per-user licensing fees.",
+    featuredProof: {
+      badge: "Proven Manufacturing Proof",
+      title: "See our live Plastics Manufacturing ERP in production",
+      description:
+        "Need industry-specific workflows for injection molding, extrusion, or pipe plants? Our flagship plastic factory rollout proves how we architect high-volume shop-floor ERP systems.",
+      links: [
+        { label: "Explore ERP for Plastic Industry", href: "/erp-for-plastic-industry" },
+        { label: "Read Plastic Factory Case Study", href: "/portfolio/plastic-factory-erp" },
+      ],
+    },
+    regionalFocus: {
+      title: "Industries we build custom manufacturing ERP for",
+      description:
+        "Every plant tracks materials, tolerances, and shifts differently. We tailor modules for:",
+      items: [
+        "Metal Fabrication, Machining & Engineering Workshops",
+        "Textile, Apparel, Yarn & Dyeing Mills",
+        "Packaging, Corrugated Box & Printing Plants",
+        "Food, Beverage & Chemical Batch Processing",
+        "Plastic Injection Molding & Extrusion (see dedicated pillar)",
+        "Wholesale Distribution & Multi-Warehouse Trading",
+      ],
+    },
     plans: [
       {
-        name: "Starter Manufacturing ERP",
-        price: "$950",
+        name: "Core Plant ERP",
+        price: "$1,500",
         billingCycle: "one-time",
-        description: "For small-to-medium factories needing core material and order tracking.",
+        description: "For growing factories replacing Excel with structured inventory, BOMs, and production tracking.",
         features: [
-          "Raw Material Inventory",
-          "Production Batch Tracking",
-          "Order & Delivery Flow",
-          "Basic Reporting Dashboard",
-          "1 Month Handover Support",
+          "Raw Material & Finished Goods Inventory",
+          "BOM & Production Batch Tracking",
+          "Order, Supplier & Dispatch Flow",
+          "Operational Reporting Dashboard",
+          "1 Month Handover & Training Support",
         ],
         cta: "Request Demo",
       },
       {
-        name: "Enterprise ERP Suite",
-        price: "$2,400",
+        name: "Full Manufacturing ERP Suite",
+        price: "$3,200",
         billingCycle: "one-time",
-        description: "Advanced ERP built for multi-plant operations and government contracting.",
+        description: "Complete custom manufacturing software for multi-line plants needing scheduling, QC, and costing.",
         features: [
-          "Multi-location Production Tracking",
-          "Machinery Metrics & Uptime Audit",
-          "Government Contract Invoicing",
-          "Advanced Supplier Audits",
-          "Multi-role Authentication & Logs",
+          "Multi-line Production & Machine Scheduling",
+          "Quality Control & Scrap/Yield Auditing",
+          "Supplier Ledgers, Purchasing & Invoicing",
+          "Batch Costing & Margin Analytics",
+          "Role-Based Access & Audit Logs",
           "6 Months Dedicated Support",
         ],
-        cta: "Schedule Audit",
+        cta: "Schedule Plant Audit",
         highlighted: true,
+      },
+      {
+        name: "Multi-Plant Enterprise ERP",
+        price: "Custom",
+        billingCycle: "milestone-based",
+        description: "For multi-facility manufacturers requiring inter-plant transfers, ERP integrations, or local servers.",
+        features: [
+          "Multi-Warehouse & Inter-Plant Sync",
+          "Barcode, Weigh-Scale & API Integrations",
+          "Cloud or On-Premise Docker Deployment",
+          "Legacy Spreadsheet Data Migration",
+          "Custom SLA & Team Onboarding",
+        ],
+        cta: "Scope Enterprise Build",
       },
     ],
     whyChooseUs: [
-      { title: "Built for Operations", description: "Bespoke features designed for real factory floors, not generic templates." },
-      { title: "Local Compliance", description: "Configured for local taxes, supplier ledgers, and government contracts." },
-      { title: "No Licensing Fees", description: "You own the custom software entirely, with zero recurring per-user fees." },
-      { title: "Scalable Core", description: "Engineered on React/Next.js and Node.js for lightning performance and stability." }
+      { title: "Built for Operations", description: "Bespoke features designed for real factory floors, not generic accounting templates." },
+      { title: "Local & Global Ready", description: "Configured for US, UK, UAE, or Pakistani tax rules, supplier ledgers, and compliance." },
+      { title: "No Licensing Fees", description: "You own the custom manufacturing software outright, with zero recurring per-user fees." },
+      { title: "Scalable Core", description: "Engineered on Next.js, Node.js, and modern databases for speed and reliability." }
     ],
     process: [
-      { title: "Discovery", description: "I Map out your factory flows, inventory checkpoints, and reporting targets." },
-      { title: "Prototype Design", description: "Modeling the user interface to ensure workers can enter data effortlessly." },
-      { title: "Bespoke Development", description: "Writing lean code and setting up secure databases tailored to your metrics." },
-      { title: "Onboarding & Launch", description: "Testing on-site, trailing operations, and coaching your staff to use the system." }
+      { title: "Plant Discovery", description: "We map out your production stages, BOMs, inventory checkpoints, and reporting targets." },
+      { title: "Workflow Prototype", description: "Modeling operator-friendly screens so floor supervisors can log data in seconds." },
+      { title: "Custom Build", description: "Developing clean modules, role permissions, and secure databases tailored to your plant." },
+      { title: "Rollout & Training", description: "Parallel testing, data migration, and coaching your staff through go-live." }
     ],
     faqs: [
-      { q: "What is custom ERP development?", a: "Custom ERP development means building operations software around your workflows — inventory, production, suppliers, and reporting — instead of forcing your team into a generic package." },
-      { q: "Is this ERP suitable for plastics and pipe factories?", a: "Yes. Plastic and pipe manufacturing is one use case: the system can cover materials, production, waste, quality checks, suppliers and reporting." },
-      { q: "Can we run this offline or locally?", a: "Optionally yes. I can deploy it to a local container or intranet server, or as a secure cloud application accessible from anywhere." },
-      { q: "How do we handle government contracts?", a: "I build specific modules to track tender requirements, milestones, advance billing, security deposits, and final clearance status." },
-      { q: "What support is provided after launch?", a: "All projects include dedicated support to address adjustments, training queries, and ensure smooth daily operations." }
+      { q: "What is custom manufacturing software development?", a: "It means building an ERP and operations platform around your factory's exact BOMs, machine scheduling, inventory movements, and quality rules—instead of forcing your team to bend around off-the-shelf software." },
+      { q: "How is custom manufacturing ERP different from Odoo or SAP?", a: "Off-the-shelf ERPs charge recurring per-user licenses and still require expensive workarounds. With custom software from MA Softs, you only build what your floor uses and own the system outright." },
+      { q: "Do you also build ERP for plastic manufacturing?", a: "Yes—plastics and pipe production is one of our proven verticals. Visit our dedicated ERP for Plastic Industry page and Plastic Factory ERP case study to see it in action." },
+      { q: "Can we run this on a local factory server or offline intranet?", a: "Yes. We can deploy to a local on-premise server or private cloud VPC depending on your facility's internet reliability and IT policies." },
+      { q: "How long does it take to launch a first phase?", a: "Most factories launch an initial phase covering inventory, production orders, and core reporting within 6 to 10 weeks." }
     ],
     techStack: [
       { name: "Next.js", icon: "Zap", color: "text-white" },
@@ -144,91 +230,125 @@ export const servicesData: ServiceData[] = [
   {
     slug: "web-development",
     icon: "Code2",
-    title: "Custom Website Development Services",
-    metaTitle: "Custom Website Development Services",
+    title: "Web Development Services in Pakistan & Global",
+    metaTitle: "Web Development Services in Pakistan | Custom Web Apps | MA Softs",
     metaDescription:
-      "Custom website development services for businesses that need more than a template. Fast, SEO-ready sites and web apps built around your brand and workflows.",
+      "Web development services in Pakistan for startups and enterprises. Custom Next.js websites, scalable web applications, portals, and e-commerce platforms built for speed and SEO.",
+    heroBadge: "Web development services in Pakistan · Serving globally",
     description:
-      "Custom website development services for companies that need a fast, conversion-focused site or web app — not another generic template.",
+      "Custom web application development and high-speed websites built in Pakistan for growing businesses—SEO-ready Next.js apps, portals, and scalable platforms.",
     features: [
-      "Business websites & marketing sites",
-      "Web apps and client portals",
-      "SEO-ready Next.js architecture",
-      "Ecommerce and booking flows",
-      "CMS and content management",
-      "Performance & Core Web Vitals",
+      "Custom Web Application Development (Next.js / React)",
+      "Scalable Client Portals & SaaS Platforms",
+      "High-Converting Business & E-Commerce Websites",
+      "Technical SEO & Core Web Vitals Optimization",
+      "REST / GraphQL APIs & Payment Gateways",
+      "Admin Dashboards, Roles & Database Architecture",
     ],
     gradient: "from-primary-500 to-primary-400",
     glow: "group-hover:shadow-primary-500/20",
     number: "02",
     color: "from-blue-500 to-blue-600",
-    price: "Starting at $150",
+    price: "Starting at $450 (PKR 125k)",
     longDescription:
-      "Custom website development services from MA Softs cover marketing sites, client portals, and full web applications. I design and build fast, SEO-ready experiences on Next.js and React so your site ranks, converts, and scales with the business.",
-    plans: [
+      "Looking for reliable web development services in Pakistan that go far beyond WordPress templates? MA Softs engineers fast, scalable web applications, SaaS MVPs, B2B portals, and SEO-first business websites for companies in Lahore, Karachi, Islamabad, Faisalabad, Multan, and international clients in the US, UK, and UAE.",
+    regionalFocus: {
+      title: "Serving businesses across Pakistan & worldwide",
+      description:
+        "From real estate marketplaces and trading portals in Pakistan to global SaaS products, we engineer web platforms built for local reliability and international scale:",
+      items: [
+        "Lahore, Karachi & Islamabad startups and SaaS teams",
+        "Multan, Faisalabad & Sialkot industrial & trading companies",
+        "Real Estate Portals & Listing Platforms (PropertyDealer.pk)",
+        "Inventory & B2B Trading Web Apps (Jami Trading)",
+        "POS & Retail SaaS Platforms (POSforShops)",
+        "US, UK & UAE remote engineering partnerships",
+      ],
+    },
+    caseStudies: [
       {
-        name: "Starter Website",
-        price: "$150",
-        billingCycle: "one-time",
-        description: "For new startups needing a professional online presence on a tight budget.",
-        features: [
-          "Up to 5 Pages",
-          "Mobile Responsive Design",
-          "Basic SEO Setup",
-          "Contact Form Integration",
-          "1 Month Free Support",
-        ],
-        cta: "Get Started",
+        slug: "property-dealer-pk",
+        title: "PropertyDealer.pk — Real Estate Portal",
+        category: "Real Estate Platform",
+        summary: "Custom Pakistani property listing portal with advanced city/area filters, agent accounts, and SEO-friendly listing pages.",
       },
       {
-        name: "Business Pro",
+        slug: "jami-trading",
+        title: "Jami Trading — Inventory & Stock Web App",
+        category: "Web App",
+        summary: "Custom real-time stock in/out, adjustment, and analytics web application replacing manual spreadsheets.",
+      },
+      {
+        slug: "posforshops",
+        title: "POSforShops — Retail POS & Inventory SaaS",
+        category: "SaaS Web App",
+        summary: "Cloud POS and multi-shop inventory web platform with live sales analytics and mobile-ready UI.",
+      },
+    ],
+    plans: [
+      {
+        name: "Business Website (Next.js)",
         price: "$450",
-        billingCycle: "one-time",
-        description: "Feature-rich website for startups ready to grow and convert visitors.",
+        billingCycle: "one-time (~PKR 125,000)",
+        description: "Fast, SEO-optimized custom website for Pakistani & global businesses ready to outrank template sites.",
         features: [
-          "Up to 12 Pages",
-          "CMS Integration",
-          "Advanced SEO & Analytics",
-          "Payment Gateway Setup",
-          "Custom Animations",
-          "3 Months Free Support",
+          "Up to 10 Custom Pages (No Bloat Templates)",
+          "90+ Core Web Vitals Performance",
+          "Technical SEO, Schema & Analytics Setup",
+          "Lead Capture, WhatsApp & Email Alerts",
+          "2 Months Free Launch Support",
         ],
-        cta: "Build My Site",
+        cta: "Start Your Website",
+      },
+      {
+        name: "Custom Web App / Portal",
+        price: "$999",
+        billingCycle: "one-time (~PKR 280,000)",
+        description: "Scalable custom web application development for dashboards, marketplaces, and B2B operations.",
+        features: [
+          "Full-Stack Next.js, TypeScript & Node.js",
+          "Auth, User Roles & Admin CMS",
+          "Payment Gateways (Stripe / JazzCash / Easypaisa)",
+          "REST APIs & Third-Party Integrations",
+          "Database Design & Automated Backups",
+          "3 Months Priority Support",
+        ],
+        cta: "Build My Web App",
         highlighted: true,
       },
       {
-        name: "Enterprise Web App",
-        price: "$850",
-        billingCycle: "one-time",
-        description: "Custom development for high-end web applications and business portals.",
+        name: "Scalable SaaS / Enterprise",
+        price: "$2,200+",
+        billingCycle: "milestone-based (~PKR 600k+)",
+        description: "Production-grade SaaS MVPs, multi-tenant platforms, and high-traffic marketplaces.",
         features: [
-          "Custom Full-stack Development",
-          "User Authentication & Roles",
-          "Third-party API Integrations",
-          "Real-time Dashboards",
-          "Database Design",
-          "6 Months Support & Maintenance",
+          "Multi-Tenant Architecture & Billing",
+          "Custom Search, Indexing & Reporting",
+          "CI/CD & Cloud Scaling Setup",
+          "Security Hardening & Load Testing",
+          "6 Months Dedicated Engineering Support",
         ],
-        cta: "Let's Discuss",
+        cta: "Discuss Scope",
       },
     ],
     whyChooseUs: [
-      { title: "Performance First", description: "My websites are lightning-fast, ensuring your users never have to wait." },
-      { title: "SEO Optimized", description: "Built-in SEO best practices to help you rank higher from day one." },
-      { title: "Conversion Focused", description: "Every element is designed to turn visitors into loyal customers." },
-      { title: "Scale Ready", description: "Architecture designed to grow alongside your business and traffic." }
+      { title: "Pakistan Cost, Global Quality", description: "Senior full-stack Next.js engineering at transparent USD and PKR project pricing." },
+      { title: "Built for Google Rankings", description: "Clean semantic HTML, fast SSR/ISR rendering, structured data, and technical SEO baked in." },
+      { title: "Proven Local Portfolio", description: "Real production launches in Pakistan including PropertyDealer.pk, Jami Trading, and POSforShops." },
+      { title: "100% Code Ownership", description: "You own your Git repository, domain, and database—zero agency lock-in." }
     ],
     process: [
-      { title: "Discovery", description: "I dive deep into your brand, goals, and target audience." },
-      { title: "Design", description: "Creating stunning, user-centric designs that reflect your brand." },
-      { title: "Development", description: "Coding with the latest technologies for speed and reliability." },
-      { title: "Launch", description: "Thorough testing and deployment to bring your vision to life." }
+      { title: "Scope & Architecture", description: "We define your pages, user flows, integrations, and SEO targets with fixed milestones." },
+      { title: "UI/UX & Prototype", description: "Clean, mobile-first interfaces designed for conversion on both desktop and low-bandwidth mobile." },
+      { title: "Full-Stack Build", description: "Engineering fast Next.js pages, APIs, and MongoDB/SQL schemas with clean TypeScript." },
+      { title: "SEO Check & Launch", description: "Core Web Vitals tuning, Search Console indexing, and hands-on team handover." }
     ],
     faqs: [
-      { q: "How long does a website take to build?", a: "Typical timelines: Starter (3-4 weeks), Professional (5-7 weeks), E-commerce (8-12 weeks)." },
-      { q: "Can you migrate my existing website?", a: "Yes! I handle full migrations including data transfer, SEO setup, and zero downtime." },
-      { q: "Will my website be mobile-friendly?", a: "Absolutely. All my websites are fully responsive and mobile-optimized." },
-      { q: "What about ongoing support?", a: "All plans include free support beyond the initial launch period." }
+      { q: "How much do web development services in Pakistan cost?", a: "Custom Next.js business websites start around $450 (~PKR 125,000), while custom web applications, portals, and e-commerce platforms typically range from $999 to $2,500+ (~PKR 280,000–700,000+) depending on features and integrations." },
+      { q: "Why choose Next.js custom web application development over WordPress?", a: "Custom Next.js apps load significantly faster, avoid plugin security vulnerabilities, pass Core Web Vitals out of the box, and support complex user roles, dashboards, and marketplaces that slow WordPress down." },
+      { q: "Do you work with clients across Lahore, Karachi, Islamabad, and Multan?", a: "Yes. We collaborate seamlessly across all major Pakistani cities via Zoom/WhatsApp/in-person where needed, as well as with international teams in the US, UK, and UAE." },
+      { q: "Can you integrate local Pakistani payment gateways like JazzCash, Easypaisa, or Safepay alongside Stripe?", a: "Yes. We integrate both Pakistani payment gateways (Safepay, PayFast, JazzCash, Easypaisa) and international processors (Stripe, Lemon Squeezy) cleanly." },
+      { q: "Will I see real examples of your web app work?", a: "Yes—explore our live case studies for PropertyDealer.pk (real estate portal), Jami Trading (custom inventory web app), and POSforShops (cloud POS SaaS)." }
     ],
     techStack: [
       { name: "React", icon: "Layers", color: "text-sky-400" },
@@ -260,7 +380,17 @@ export const servicesData: ServiceData[] = [
     color: "from-slate-600 to-blue-600",
     price: "Starting at $950",
     longDescription:
-      "Custom software for manufacturing should match how your plant actually runs. I build systems for production scheduling, raw-material inventory, machine output, quality, and reporting for industrial operations, including plastic and pipe factories. No modules you never use. No per-user fees.",
+      "Custom software for manufacturing should match how your plant actually runs. I build shop-floor MES systems for production scheduling, raw-material inventory, machine output, quality, and reporting. For plastic injection molding and extrusion factories, explore our dedicated ERP for Plastic Industry solution.",
+    featuredProof: {
+      badge: "Vertical & Full-Suite Links",
+      title: "Need plastics-specific ERP or full company-wide ERP?",
+      description:
+        "If you operate an injection molding, extrusion, or pipe facility, see our dedicated plastics ERP pillar. For multi-department non-plastic operations, explore our full custom manufacturing ERP service.",
+      links: [
+        { label: "ERP for Plastic Industry", href: "/erp-for-plastic-industry" },
+        { label: "Custom Manufacturing Software & ERP", href: "/services/custom-erp" },
+      ],
+    },
     plans: [
       {
         name: "Plant Starter",
@@ -421,6 +551,31 @@ export const servicesData: ServiceData[] = [
     price: "Starting at $199/mo",
     longDescription:
       "My affordable SEO services for startups focus on high-ROI strategies including technical fixes, keyword targeting, and content optimization to help you rank faster and grow organically.",
+    troubleshooting: {
+      title: "Website Not Showing on Google? Quick Troubleshooting Checklist",
+      intro:
+        "If your website is not showing up on Google search results or sits past page 5, check these core indexing and ranking blockers before spending money on ads:",
+      items: [
+        {
+          title: "1. Indexing & Robots/Noindex Blocks",
+          fix: "Inspect your live URL in Google Search Console, verify your XML sitemap is submitted, and confirm no stray noindex tags or robots.txt disallows block crawling.",
+        },
+        {
+          title: "2. Keyword Difficulty & Search Intent Mismatch",
+          fix: "New domains struggle on broad head terms. Target specific service + location or problem-intent queries first and align page format (service page vs. guide) to search intent.",
+        },
+        {
+          title: "3. Missing On-Page Structure & Internal Links",
+          fix: "Ensure every core page has a unique <title>, H1, meta description, structured FAQ/Service schema, and contextual internal links from your homepage and blog.",
+        },
+        {
+          title: "4. Thin Content or Duplicate URL Cannibalization",
+          fix: "Consolidate overlapping pages competing for the same keyword with 301 redirects and build one stronger, authoritative pillar page.",
+        },
+      ],
+      linkHref: "/blog/website-not-showing-on-google-heres-how-to-fix-it",
+      linkLabel: "Read the full 8-step guide: Website Not Showing on Google",
+    },
     plans: [
       {
         name: "SEO Starter",

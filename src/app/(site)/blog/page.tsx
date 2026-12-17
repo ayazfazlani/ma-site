@@ -127,6 +127,38 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                     </div>
                 </div>
 
+                {/* Core Service Links (Exact-Match Internal Anchors) */}
+                <div className="p-8 rounded-[2.5rem] bg-white dark:bg-dark-900 border border-gray-100 dark:border-white/[0.05] shadow-sm">
+                    <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+                        Need Custom Software?
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-neutral-400 mb-5 leading-relaxed">
+                        Explore our core engineering services if you are ready to move beyond templates or spreadsheets:
+                    </p>
+                    <ul className="space-y-3 text-sm font-bold">
+                        <li>
+                            <Link href="/services/web-development" className="text-primary-600 dark:text-primary-400 hover:underline">
+                                Web Development Services in Pakistan →
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/erp-for-plastic-industry" className="text-primary-600 dark:text-primary-400 hover:underline">
+                                ERP for Plastic Industry →
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/services/custom-erp" className="text-primary-600 dark:text-primary-400 hover:underline">
+                                Custom Manufacturing Software Development →
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/services/seo" className="text-primary-600 dark:text-primary-400 hover:underline">
+                                Affordable SEO Services &amp; Indexing Fixes →
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+
                 {/* Categories */}
                 <div className="p-8 rounded-[2.5rem] bg-white dark:bg-dark-900 border border-gray-100 dark:border-white/[0.05] shadow-sm">
                     <h3 className="text-xl font-bold mb-6 text-gray-900 dark:text-white flex items-center gap-3">

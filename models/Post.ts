@@ -38,6 +38,15 @@ const PostSchema = new Schema(
     },
     metaTitle: String,
     metaDesc: String,
+    faqs: {
+      type: [
+        {
+          question: { type: String, required: true },
+          answer: { type: String, required: true },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

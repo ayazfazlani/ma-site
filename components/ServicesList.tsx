@@ -70,15 +70,15 @@ export default function ServicesList({ services }: { services: any[] }) {
           </p>
 
           <Link
-            href={`/services/${service.slug}`}
+            href={service.href || `/services/${service.slug}`}
             className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors duration-300 ${
               isDark
                 ? "text-neutral-400 group-hover:text-primary-400"
                 : "text-gray-400 group-hover:text-primary-600"
             }`}
-            aria-label={`Learn more about ${service.title}`}
+            aria-label={service.anchorLabel || service.title}
           >
-            Learn More
+            {service.anchorLabel || "Learn More"}
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
           </Link>
           </motion.div>

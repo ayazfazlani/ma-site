@@ -78,8 +78,9 @@ export default function ServiceDetailClient({
   const isDark = theme === "dark";
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Find the actual service data with the non-serializable icon from our static data
-  const fullService = servicesData.find(s => s.slug === service.slug) || service;
+  // Prefer the merged service prop (which combines DB + static details); fallback to static data if needed
+  const staticService = servicesData.find(s => s.slug === service.slug);
+  const fullService = { ...staticService, ...service };
   const HeroIcon = fullService.icon ? ICON_MAP[fullService.icon] || Layers : Layers;
 
   return (
@@ -106,7 +107,7 @@ export default function ServiceDetailClient({
             >
               <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-5 ${isDark ? "glass text-primary-400" : "bg-primary-50 text-primary-600 border border-primary-100"}`}>
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-500" />
-                Built around your workflow
+                {fullService.heroBadge || "Built around your workflow"}
               </div>
               <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold mb-5 tracking-tight leading-[1.08] ${isDark ? "text-white" : "text-gray-900"}`}>
                 {fullService.title.split(' ').map((word, i, arr) => (
@@ -222,6 +223,147 @@ export default function ServiceDetailClient({
         </div>
       </section>
 
+      {/* Featured Proof / Vertical Cross-Link */}
+      {fullService.featuredProof && (
+        <section className={`py-14 border-t ${isDark ? "bg-dark-950 border-white/10" : "bg-slate-50 border-gray-200"}`}>
+          <div className="container-custom mx-auto px-4">
+            <div className={`rounded-3xl border p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${isDark ? "border-primary-500/25 bg-primary-950/20" : "border-primary-200 bg-white shadow-sm"}`}>
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-500">
+                  {fullService.featuredProof.badge}
+                </p>
+                <h2 className={`mt-2 text-2xl sm:text-3xl font-bold ${isDark ? "text-white" : "text-gray-900"}`}>
+                  {fullService.featuredProof.title}
+                </h2>
+                <p className={`mt-3 text-sm sm:text-base leading-relaxed ${isDark ? "text-neutral-300" : "text-gray-600"}`}>
+                  {fullService.featuredProof.description}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                {fullService.featuredProof.links.map((item, idx) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={
+                      idx === 0
+                        ? "inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-bold text-white hover:bg-primary-700 transition"
+                        : `inline-flex items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition ${
+                            isDark ? "border-white/15 text-white hover:bg-white/5" : "border-gray-300 text-gray-900 hover:bg-gray-50"
+                          }`
+                    }
+                  >
+                    {item.label}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Regional / Industry Focus */}
+      {fullService.regionalFocus && (
+        <section className={`py-16 ${isDark ? "bg-dark-900 border-t border-white/5" : "bg-white border-t border-gray-100"}`}>
+          <div className="container-custom mx-auto px-4">
+            <div className="max-w-3xl mb-10">
+              <h2 className={`text-2xl sm:text-3xl font-bold ${isDark ? "text-white" : "text-gray-900"}`}>
+                {fullService.regionalFocus.title}
+              </h2>
+              <p className={`mt-3 leading-relaxed ${isDark ? "text-neutral-300" : "text-gray-600"}`}>
+                {fullService.regionalFocus.description}
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {fullService.regionalFocus.items.map((item) => (
+                <div
+                  key={item}
+                  className={`flex items-start gap-3 rounded-2xl border p-4 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-gray-200 bg-gray-50"}`}
+                >
+                  <CheckCircle className="w-5 h-5 text-primary-500 shrink-0 mt-0.5" />
+                  <span className={`text-sm font-semibold ${isDark ? "text-neutral-200" : "text-gray-800"}`}>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Portfolio Case Studies */}
+      {fullService.caseStudies && fullService.caseStudies.length > 0 && (
+        <section className={`py-20 ${isDark ? "bg-dark-950" : "bg-slate-50"}`}>
+          <div className="container-custom mx-auto px-4">
+            <div className="max-w-3xl mb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-500">Portfolio Proof</p>
+              <h2 className={`mt-2 text-3xl sm:text-4xl font-bold ${isDark ? "text-white" : "text-gray-900"}`}>
+                Live web applications &amp; platforms we&apos;ve delivered
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {fullService.caseStudies.map((cs) => (
+                <Link
+                  key={cs.slug}
+                  href={`/portfolio/${cs.slug}`}
+                  className={`group rounded-3xl border p-6 transition-all hover:-translate-y-1 ${isDark ? "border-white/10 bg-dark-900/70 hover:border-primary-500/40" : "border-gray-200 bg-white hover:shadow-xl"}`}
+                >
+                  <span className="inline-block rounded-full bg-primary-500/10 px-3 py-1 text-xs font-bold text-primary-500">
+                    {cs.category}
+                  </span>
+                  <h3 className={`mt-4 text-xl font-bold group-hover:text-primary-500 transition-colors ${isDark ? "text-white" : "text-gray-900"}`}>
+                    {cs.title}
+                  </h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${isDark ? "text-neutral-400" : "text-gray-600"}`}>
+                    {cs.summary}
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary-500">
+                    Read Case Study <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SEO Troubleshooting Checklist */}
+      {fullService.troubleshooting && (
+        <section className={`py-20 ${isDark ? "bg-dark-900 border-t border-white/5" : "bg-white border-t border-gray-100"}`}>
+          <div className="container-custom mx-auto px-4">
+            <div className="max-w-3xl mb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-500">Troubleshooting</p>
+              <h2 className={`mt-2 text-3xl sm:text-4xl font-bold ${isDark ? "text-white" : "text-gray-900"}`}>
+                {fullService.troubleshooting.title}
+              </h2>
+              <p className={`mt-3 leading-relaxed ${isDark ? "text-neutral-300" : "text-gray-600"}`}>
+                {fullService.troubleshooting.intro}
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              {fullService.troubleshooting.items.map((item) => (
+                <div
+                  key={item.title}
+                  className={`rounded-2xl border p-6 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-gray-200 bg-gray-50"}`}
+                >
+                  <h3 className={`text-lg font-bold ${isDark ? "text-white" : "text-gray-900"}`}>{item.title}</h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${isDark ? "text-neutral-300" : "text-gray-600"}`}>{item.fix}</p>
+                </div>
+              ))}
+            </div>
+            {fullService.troubleshooting.linkHref && fullService.troubleshooting.linkLabel && (
+              <div className="mt-8">
+                <Link
+                  href={fullService.troubleshooting.linkHref}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-6 py-3 text-sm font-bold text-white hover:bg-primary-700 transition"
+                >
+                  {fullService.troubleshooting.linkLabel}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Why Choose Us */}
       {fullService.whyChooseUs && (
         <section className={`py-24 ${isDark ? "bg-dark-950" : "bg-slate-50"}`}>
@@ -324,7 +466,7 @@ export default function ServiceDetailClient({
                     href="/contact"
                     className={`block w-full py-4 rounded-2xl text-center font-bold transition-all ${
                       plan.highlighted 
-                        ? "bg-white text-gray-500 hover:bg-gray-100" 
+                        ? "bg-white text-primary-700 hover:bg-gray-100" 
                         : "bg-primary-600 text-white hover:bg-primary-700 shadow-lg shadow-primary-500/20"
                     }`}
                   >
